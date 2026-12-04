@@ -304,6 +304,16 @@ export async function demoDeleteImage(id) {
   saveState(state);
 }
 
+export async function demoGetImagesByIds(ids) {
+  if (!state.images) state.images = [];
+  const result = {};
+  ids.forEach((id) => {
+    const img = state.images.find((i) => i.id === id);
+    if (img) result[id] = img;
+  });
+  return result;
+}
+
 // Reset demo data
 export function resetDemo() {
   localStorage.removeItem(STORAGE_KEY);

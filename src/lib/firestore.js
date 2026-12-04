@@ -398,6 +398,25 @@ export async function deleteImage(id) {
   cache.cacheInvalidate("images:all");
 }
 
+export async function getImagesByIds(ids) {
+  if (isDemo()) return demo.demoGetImagesByIds(ids);
+  if (!ids || ids.length === 0) return {};
+  // Firestore 'in' query max 10 items per query
+  const results = {};
+  const chunks = [];
+  for (let i = 0; i < ids.length; i += 10) {
+    chunks.push(ids.slice(i, i + 10));
+  }
+  for (const chunk of chunks) {
+    const q = query(collection(db, "images"), where("__name__", "in", chunk));
+    const snap = await getDocs(q);
+    snap.docs.forEach((d) => {
+      results[d.id] = { id: d.id, ...d.data() };
+    });
+  }
+  return results;
+}
+
 // ---------- Tags ----------
 
 export async function getAllTags() {

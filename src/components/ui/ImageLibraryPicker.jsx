@@ -5,7 +5,7 @@ import { uploadImage } from "../../lib/imageUpload";
 import Button from "./Button";
 import Spinner from "./Spinner";
 
-export default function ImageLibraryPicker({ open, onClose, onSelect }) {
+export default function ImageLibraryPicker({ open, onClose, onSelect, onImageUpload }) {
   const [images, setImages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -37,6 +37,7 @@ export default function ImageLibraryPicker({ open, onClose, onSelect }) {
       const newImg = { id, url: dataUrl, name: file.name };
       setImages((prev) => [newImg, ...prev]);
       setSelected(newImg);
+      if (onImageUpload) onImageUpload(newImg);
     } catch (err) {
       alert(err.message || "Upload failed");
     } finally {
@@ -47,7 +48,7 @@ export default function ImageLibraryPicker({ open, onClose, onSelect }) {
 
   const handleSelect = () => {
     if (selected) {
-      onSelect(selected.url);
+      onSelect(selected);
       onClose();
     }
   };

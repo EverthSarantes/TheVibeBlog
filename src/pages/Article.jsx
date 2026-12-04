@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { getArticleBySlug, incrementViews, toggleLike, deleteArticle } from "../lib/firestore";
+import { getArticleBySlug, incrementViews, toggleLike, deleteArticle, getImagesByIds } from "../lib/firestore";
 import { canPerform } from "../lib/rateLimiter";
 import { useAuth } from "../contexts/AuthContext";
 import CommentSection from "../components/comments/CommentSection";
@@ -22,10 +22,33 @@ export default function Article() {
   const [liked, setLiked] = useState(false);
   const [shareMsg, setShareMsg] = useState(false);
 
+  const resolveArticleImages = async (html) => {
+    if (!html) return html;
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html, 'text/html');
+    const images = doc.querySelectorAll('img[data-image-id]');
+    const ids = Array.from(images).map((img) => img.dataset.imageId).filter(Boolean);
+
+    if (ids.length > 0) {
+      const imageMap = await getImagesByIds(ids);
+      images.forEach((img) => {
+        const imgData = imageMap[img.dataset.imageId];
+        if (imgData?.url) {
+          img.src = imgData.url;
+        }
+      });
+      return doc.body.innerHTML;
+    }
+    return html;
+  };
+
   useEffect(() => {
     (async () => {
       try {
         const a = await getArticleBySlug(slug);
+        if (a && a.content) {
+          a.content = await resolveArticleImages(a.content);
+        }
         setArticle(a);
         if (a && user) {
           setLiked((a.likedBy || []).includes(user.uid));

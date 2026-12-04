@@ -1,9 +1,10 @@
 import { useRef, useState } from "react";
 import { Upload, X, ImageIcon, Library } from "lucide-react";
 import { uploadImage } from "../../lib/imageUpload";
+import { saveImage } from "../../lib/firestore";
 import ImageLibraryPicker from "./ImageLibraryPicker";
 
-export default function ImageUploader({ value, onChange, label, allowLibrary = true }) {
+export default function ImageUploader({ value, onChange, label, allowLibrary = true, onImageUpload }) {
   const inputRef = useRef(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState(null);
@@ -16,9 +17,8 @@ export default function ImageUploader({ value, onChange, label, allowLibrary = t
     setUploading(true);
     try {
       const dataUrl = await uploadImage(file);
-      // Save to library and select
-      const { saveImage } = await import("../../lib/firestore");
-      await saveImage(dataUrl, file.name);
+      const id = await saveImage(dataUrl, file.name);
+      if (onImageUpload) onImageUpload({ id, url: dataUrl, name: file.name });
       onChange(dataUrl);
     } catch (err) {
       setError(err.message || "Error al subir la imagen");
@@ -28,8 +28,9 @@ export default function ImageUploader({ value, onChange, label, allowLibrary = t
     }
   };
 
-  const handleLibrarySelect = (url) => {
-    onChange(url);
+  const handleLibrarySelect = (image) => {
+    onChange(image.url);
+    if (onImageUpload) onImageUpload(image);
   };
 
   const handleRemove = () => {
@@ -96,6 +97,7 @@ export default function ImageUploader({ value, onChange, label, allowLibrary = t
         open={showLibrary}
         onClose={() => setShowLibrary(false)}
         onSelect={handleLibrarySelect}
+        onImageUpload={onImageUpload}
       />
     </div>
   );

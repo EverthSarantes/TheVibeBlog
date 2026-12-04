@@ -7,6 +7,7 @@ import TextAlign from "@tiptap/extension-text-align";
 import Underline from "@tiptap/extension-underline";
 import { useEffect, useRef, useState } from "react";
 import { uploadImage } from "../../lib/imageUpload";
+import { saveImage } from "../../lib/firestore";
 import ImageLibraryPicker from "../ui/ImageLibraryPicker";
 import {
   Bold, Italic, Underline as UnderlineIcon, Strikethrough, Heading1, Heading2, Heading3,
@@ -65,7 +66,8 @@ export default function RichEditor({ content, onChange, placeholder }) {
     if (!file) return;
     try {
       const dataUrl = await uploadImage(file);
-      editor.chain().focus().setImage({ src: dataUrl }).run();
+      const id = await saveImage(dataUrl, file.name);
+      editor.commands.insertContent(`<img src="" data-image-id="${id}" data-image-name="${file.name}" alt="${file.name}" />`);
     } catch (err) {
       window.alert(err.message || "Upload failed");
     } finally {
@@ -142,7 +144,12 @@ export default function RichEditor({ content, onChange, placeholder }) {
       <ImageLibraryPicker
         open={showLibrary}
         onClose={() => setShowLibrary(false)}
-        onSelect={(url) => editor.chain().focus().setImage({ src: url }).run()}
+        onImageUpload={(image) => {
+          editor.commands.insertContent(`<img src="" data-image-id="${image.id}" data-image-name="${image.name}" alt="${image.name}" />`);
+        }}
+        onSelect={(image) => {
+          editor.commands.insertContent(`<img src="" data-image-id="${image.id}" data-image-name="${image.name}" alt="${image.name}" />`);
+        }}
       />
     </div>
   );
