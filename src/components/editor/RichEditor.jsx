@@ -67,7 +67,7 @@ export default function RichEditor({ content, onChange, placeholder }) {
     try {
       const dataUrl = await uploadImage(file);
       const id = await saveImage(dataUrl, file.name);
-      editor.commands.insertContent(`<img src="" data-image-id="${id}" data-image-name="${file.name}" alt="${file.name}" />`);
+      editor.commands.insertContent(`<img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-image-id="${id}" data-image-name="${file.name}" alt="${file.name}" />`);
     } catch (err) {
       window.alert(err.message || "Upload failed");
     } finally {
@@ -145,10 +145,10 @@ export default function RichEditor({ content, onChange, placeholder }) {
         open={showLibrary}
         onClose={() => setShowLibrary(false)}
         onImageUpload={(image) => {
-          editor.commands.insertContent(`<img src="" data-image-id="${image.id}" data-image-name="${image.name}" alt="${image.name}" />`);
+          editor.commands.insertContent(`<img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-image-id="${image.id}" data-image-name="${image.name}" alt="${image.name}" />`);
         }}
         onSelect={(image) => {
-          editor.commands.insertContent(`<img src="" data-image-id="${image.id}" data-image-name="${image.name}" alt="${image.name}" />`);
+          editor.commands.insertContent(`<img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-image-id="${image.id}" data-image-name="${image.name}" alt="${image.name}" />`);
         }}
       />
     </div>

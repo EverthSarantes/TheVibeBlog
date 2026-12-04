@@ -77,7 +77,7 @@ service cloud.firestore {
 
     // Image Library
     match /images/{id} {
-      allow read: if isWriter();
+      allow read: if true;
       allow create: if isWriter() &&
         request.resource.data.keys().hasAll(["url"]) &&
         request.resource.data.url is string &&
