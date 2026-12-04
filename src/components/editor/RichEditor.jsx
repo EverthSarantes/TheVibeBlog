@@ -1,6 +1,31 @@
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
+
+// Custom Image extension that preserves data-image-id and data-image-name
+const CustomImage = Image.extend({
+  addAttributes() {
+    return {
+      ...this.parent?.(),
+      'data-image-id': {
+        default: null,
+        parseHTML: element => element.getAttribute('data-image-id'),
+        renderHTML: attributes => {
+          if (!attributes['data-image-id']) return {};
+          return { 'data-image-id': attributes['data-image-id'] };
+        },
+      },
+      'data-image-name': {
+        default: null,
+        parseHTML: element => element.getAttribute('data-image-name'),
+        renderHTML: attributes => {
+          if (!attributes['data-image-name']) return {};
+          return { 'data-image-name': attributes['data-image-name'] };
+        },
+      },
+    };
+  },
+});
 import Link from "@tiptap/extension-link";
 import Placeholder from "@tiptap/extension-placeholder";
 import TextAlign from "@tiptap/extension-text-align";
@@ -20,7 +45,7 @@ export default function RichEditor({ content, onChange, placeholder }) {
     extensions: [
       StarterKit.configure({ link: false, underline: false }),
       Underline,
-      Image.configure({ inline: false, allowBase64: true }),
+      CustomImage.configure({ inline: false, allowBase64: true }),
       Link.configure({ openOnClick: false }),
       Placeholder.configure({ placeholder: placeholder || "Write your story..." }),
       TextAlign.configure({ types: ["heading", "paragraph"] }),

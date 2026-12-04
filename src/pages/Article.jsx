@@ -226,7 +226,9 @@ export default function Article() {
       {/* Content */}
       <div
         className="article-prose mt-8"
-        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(article.content || "") }}
+        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(article.content || "", {
+          ALLOWED_ATTR: ['src', 'alt', 'title', 'class', 'width', 'height', 'data-image-id', 'data-image-name', 'loading', 'decoding'],
+        }) }}
       />
 
       {/* Actions */}
